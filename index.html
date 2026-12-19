@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دنیای توت‌فرنگی و شکلات 🍓🍫</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--pink:#ff8eaa;--rose:#a84e68;--cream:#fff8ee;--choc:#704332;--mint:#bce8d5}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff0f2,#ffe5dc 55%,#fff5dc);font-family:Tahoma,Arial,sans-serif;color:#583b3d}
+.wrap{max-width:900px;margin:auto;padding:16px}.hero,.panel{background:#fffaf4ed;border:2px solid white;border-radius:24px;padding:18px;margin:12px 0;box-shadow:0 8px 24px #8a4c4818}
+.hero{background:linear-gradient(120deg,#ffdce5,#fff0d9 55%,#e9d8c8);text-align:center}.hero h1{font-size:clamp(22px,5vw,34px);margin:5px}.hero p{line-height:1.9}
+h2{font-size:19px;margin:0 0 12px}.muted{font-size:12px;color:#866d6a;line-height:1.8}
+input,textarea{font:inherit;border:1px solid #e8c9c4;border-radius:12px;padding:12px;background:white;color:#51383a;min-width:0;width:100%}
+button{font:inherit;border:0;border-radius:12px;padding:11px 15px;background:var(--rose);color:white;font-weight:bold;cursor:pointer}button:disabled{opacity:.5}
+.light{background:#f8e5e2;color:#71414a}.mint{background:#5b9c7d}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.hidden{display:none!important}.status{padding:10px;border-radius:12px;background:#fff0d8;margin-top:10px;font-size:13px;line-height:1.7}
+.chat{height:260px;overflow:auto;background:#fff1ed;border-radius:15px;padding:10px;display:flex;flex-direction:column;gap:8px}.bubble{max-width:88%;padding:10px 12px;border-radius:14px;background:#f9dce5;line-height:1.7;font-size:13px}.bubble.mine{align-self:flex-start;background:#ead9c9}.bubble.other{align-self:flex-end}
+.memories{display:grid;gap:9px}.memory{background:#fff0dc;border:1px dashed #dfad8e;border-radius:14px;padding:12px;line-height:1.8}.memory small{display:block;color:#9b7770;margin-top:5px}
+footer{text-align:center;font-size:11px;color:#8b7470;padding:16px;line-height:1.8}
+</style></head>
+<body><main class="wrap">
+<header class="hero"><div style="font-size:42px">🍓 🍫 🍓</div><h1>دنیای توت‌فرنگی و شکلات</h1><p>یک دنیای کوچولو برای دو نفر؛ هرکدوم از گوشی خودشون وارد اتاق مشترک می‌شن و خاطره می‌سازن. 💗</p><div id="connection" class="status">برای شروع، تنظیمات اتصال را کامل کنید.</div></header>
+<section class="panel" id="setup">
+<h2>🎟️ ورود به شهربازی دونفره</h2>
+<p class="muted">هر نفر یک اسم نمایشی انتخاب کند. برای ساخت اتاق، یکی از شما اتاق را می‌سازد و کد را خصوصی برای نفر دوم می‌فرستد.</p>
+<div class="row"><input id="nickname" maxlength="24" placeholder="اسم نمایشی شما"></div>
+<div class="row" style="margin-top:8px"><button id="create">ساخت اتاق جدید 🍓</button><button id="join" class="light">ورود با کد اتاق 🍫</button></div>
+<div id="joinBox" class="row hidden" style="margin-top:9px"><input id="roomCode" maxlength="8" placeholder="کد ۸ حرفی اتاق"><button id="joinConfirm">ورود</button></div>
+<div id="roomStatus" class="status">اتاقی ساخته نشده است.</div>
+</section>
+<div id="app" class="hidden">
+<section class="panel">
+<div class="row"><div><h2>🏡 اتاق مشترک شما</h2><div class="muted">کد اتاق را فقط با نفر مورداعتماد خودتان به اشتراک بگذارید.</div></div><button id="copyCode" class="light">کپی کد</button></div>
+<div id="roomLabel" class="status"></div>
+</section>
+<section class="panel">
+<h2>💬 نیمکت گپ و خنده</h2><div class="chat" id="chat"></div>
+<form id="chatForm" class="row" style="margin-top:9px"><input id="message" maxlength="500" placeholder="پیام شیرین یا خنده‌دار..."><button>ارسال</button></form>
+</section>
+<section class="panel">
+<h2>🎁 جعبه خاطرات یاسی</h2><p class="muted">هرکدوم می‌تونید یک خاطره یا پیام کوتاه به جعبه اضافه کنید؛ هر دو نفر می‌بینیدش.</p>
+<form id="memoryForm"><textarea id="memoryText" maxlength="700" rows="3" placeholder="مثلاً: یکی از خاطره‌های قشنگمون..."></textarea><button style="margin-top:8px">گذاشتن در جعبه 💌</button></form>
+<div id="memories" class="memories" style="margin-top:12px"></div>
+</section>
+<section class="panel">
+<h2>🎈 مأموریت مشترک</h2><p class="muted">یک مأموریت برای هر دو انتخاب می‌شود و در هر دو گوشی نمایش داده خواهد شد.</p>
+<div class="status" id="mission">هنوز مأموریتی انتخاب نشده.</div>
+<button id="newMission" class="mint" style="margin-top:9px">انتخاب مأموریت جدید 🎲</button>
+</section>
+</div>
+<footer>این نسخه برای ارتباط بین دو گوشی به اینترنت و تنظیم یک پروژه Supabase نیاز دارد. اطلاعات شخصی حساس یا عکس خصوصی در جعبه خاطرات قرار ندهید.</footer>
+</main>
+<script>
+const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_ANON_KEY";
+const ready = !SUPABASE_URL.startsWith("PASTE_") && !SUPABASE_ANON_KEY.startsWith("PASTE_");
+let sb=null, user=null, room=null, nickname="", channel=null, seenMessages=new Set(), seenMemories=new Set();
+const $=s=>document.querySelector(s);
+const missions=[
+"هرکدام حال امروزتان را فقط با سه ایموجی توصیف کنید. 🍓",
+"با هم برای یک بستنی خیالی اسم عجیب انتخاب کنید. 🍦",
+"یک خاطره بامزه از مدرسه تعریف کنید. 😄",
+"هرکدام یک آرزوی کوچک و کودکانه بگویید. ✨",
+"برای اردک مدیر شهربازی یک لقب سلطنتی بسازید. 🦆",
+"یک نقاشی خیلی ساده از خوراکی موردعلاقه‌تان بکشید. 🎨",
+"هرکدام یک تعریف واقعی و مشخص از دیگری بگویید. 💗"
+];
+function status(el,msg){$(el).textContent=msg}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function boot(){
+ if(!ready){status('#connection','هنوز آدرس و کلید پروژه وارد نشده‌اند. فایل README را دنبال کنید.');return}
+ try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);let {data,error}=await sb.auth.signInAnonymously();if(error)throw error;user=data.user;status('#connection','اتصال آماده است. حالا اتاق بسازید یا با کد وارد شوید. 🍓')}
+ catch(e){status('#connection','اتصال ناموفق: '+e.message+' — تنظیمات Supabase را بررسی کنید.')}
+}
+async function createRoom(){
+ nickname=$('#nickname').value.trim();if(!nickname)return status('#roomStatus','اول یک اسم نمایشی وارد کنید.');
+ if(!sb)return status('#roomStatus','اتصال آنلاین هنوز تنظیم نشده است.');
+ let {data,error}=await sb.rpc('create_play_room',{p_nickname:nickname});if(error)return status('#roomStatus',error.message);
+ const roomData=Array.isArray(data)?data[0]:data; await enterRoom(roomData.room_id,roomData.room_code,nickname);
+}
+async function joinRoom(){
+ nickname=$('#nickname').value.trim();let code=$('#roomCode').value.trim().toUpperCase();
+ if(!nickname||code.length!==8)return status('#roomStatus','اسم نمایشی و کد ۸ حرفی را وارد کنید.');
+ if(!sb)return status('#roomStatus','اتصال آنلاین هنوز تنظیم نشده است.');
+ let {data,error}=await sb.rpc('join_play_room',{p_room_code:code,p_nickname:nickname});if(error)return status('#roomStatus',error.message);
+ await enterRoom(data.room_id,code,nickname);
+}
+async function enterRoom(id,code,name){
+ room=id;nickname=name;$('#setup').classList.add('hidden');$('#app').classList.remove('hidden');
+ status('#roomLabel','کد اتاق: '+code+'  |  اسم شما: '+name);
+ await loadMessages();await loadMemories();await loadMission();
+ channel=sb.channel('room-'+room)
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'play_messages',filter:'room_id=eq.'+room},p=>addMessage(p.new))
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'play_memories',filter:'room_id=eq.'+room},p=>addMemory(p.new))
+ .on('postgres_changes',{event:'UPDATE',schema:'public',table:'play_rooms',filter:'id=eq.'+room},p=>showMission(p.new.mission||''))
+ .subscribe();
+}
+async function loadMessages(){let {data,error}=await sb.from('play_messages').select('*').eq('room_id',room).order('created_at');if(!error)data.forEach(addMessage)}
+function addMessage(m){if(seenMessages.has(m.id))return;seenMessages.add(m.id);let d=document.createElement('div');d.className='bubble '+(m.user_id===user.id?'mine':'other');d.innerHTML='<b>'+escapeHTML(m.nickname)+'</b><br>'+escapeHTML(m.body);$('#chat').append(d);$('#chat').scrollTop=$('#chat').scrollHeight}
+$('#chatForm').onsubmit=async e=>{e.preventDefault();let body=$('#message').value.trim();if(!body||!room)return;let {error}=await sb.from('play_messages').insert({room_id:room,user_id:user.id,nickname,body});if(error)alert(error.message);else $('#message').value=''}
+async function loadMemories(){let {data,error}=await sb.from('play_memories').select('*').eq('room_id',room).order('created_at',{ascending:false});if(!error)data.forEach(addMemory)}
+function addMemory(m){if(seenMemories.has(m.id))return;seenMemories.add(m.id);let d=document.createElement('div');d.className='memory';d.innerHTML='💌 '+escapeHTML(m.body)+'<small>از طرف '+escapeHTML(m.nickname)+'</small>';$('#memories').prepend(d)}
+$('#memoryForm').onsubmit=async e=>{e.preventDefault();let body=$('#memoryText').value.trim();if(!body||!room)return;let {error}=await sb.from('play_memories').insert({room_id:room,user_id:user.id,nickname,body});if(error)alert(error.message);else $('#memoryText').value=''}
+async function loadMission(){let {data}=await sb.from('play_rooms').select('mission').eq('id',room).single();if(data)showMission(data.mission||'')}
+function showMission(m){status('#mission',m||'هنوز مأموریتی انتخاب نشده.')}
+$('#newMission').onclick=async()=>{if(!room)return;let m=missions[Math.floor(Math.random()*missions.length)];let {error}=await sb.from('play_rooms').update({mission:m}).eq('id',room);if(error)alert(error.message);else showMission(m)}
+$('#create').onclick=createRoom;$('#join').onclick=()=>$('#joinBox').classList.toggle('hidden');$('#joinConfirm').onclick=joinRoom;
+$('#copyCode').onclick=async()=>{let code=$('#roomLabel').textContent.match(/[A-Z0-9]{8}/)?.[0];if(code){await navigator.clipboard.writeText(code);alert('کد اتاق کپی شد!')}}
+boot();
+</script></body></html>
