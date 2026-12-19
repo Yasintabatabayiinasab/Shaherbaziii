@@ -1,110 +1,132 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>دنیای توت‌فرنگی و شکلات 🍓🍫</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>شهربازی توت‌فرنگی و شکلات 🍓🍫</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--pink:#ff8eaa;--rose:#a84e68;--cream:#fff8ee;--choc:#704332;--mint:#bce8d5}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff0f2,#ffe5dc 55%,#fff5dc);font-family:Tahoma,Arial,sans-serif;color:#583b3d}
-.wrap{max-width:900px;margin:auto;padding:16px}.hero,.panel{background:#fffaf4ed;border:2px solid white;border-radius:24px;padding:18px;margin:12px 0;box-shadow:0 8px 24px #8a4c4818}
+.wrap{max-width:1000px;margin:auto;padding:12px}.hero,.panel{background:#fffaf4ed;border:2px solid white;border-radius:24px;padding:16px;margin:10px 0;box-shadow:0 8px 24px #8a4c4818}
 .hero{background:linear-gradient(120deg,#ffdce5,#fff0d9 55%,#e9d8c8);text-align:center}.hero h1{font-size:clamp(22px,5vw,34px);margin:5px}.hero p{line-height:1.9}
 h2{font-size:19px;margin:0 0 12px}.muted{font-size:12px;color:#866d6a;line-height:1.8}
 input,textarea{font:inherit;border:1px solid #e8c9c4;border-radius:12px;padding:12px;background:white;color:#51383a;min-width:0;width:100%}
 button{font:inherit;border:0;border-radius:12px;padding:11px 15px;background:var(--rose);color:white;font-weight:bold;cursor:pointer}button:disabled{opacity:.5}
 .light{background:#f8e5e2;color:#71414a}.mint{background:#5b9c7d}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
 .hidden{display:none!important}.status{padding:10px;border-radius:12px;background:#fff0d8;margin-top:10px;font-size:13px;line-height:1.7}
-.chat{height:260px;overflow:auto;background:#fff1ed;border-radius:15px;padding:10px;display:flex;flex-direction:column;gap:8px}.bubble{max-width:88%;padding:10px 12px;border-radius:14px;background:#f9dce5;line-height:1.7;font-size:13px}.bubble.mine{align-self:flex-start;background:#ead9c9}.bubble.other{align-self:flex-end}
+.chat{height:200px;overflow:auto;background:#fff1ed;border-radius:15px;padding:10px;display:flex;flex-direction:column;gap:8px}.bubble{max-width:88%;padding:10px 12px;border-radius:14px;background:#f9dce5;line-height:1.7;font-size:13px}.bubble.mine{align-self:flex-start;background:#ead9c9}.bubble.other{align-self:flex-end}
 .memories{display:grid;gap:9px}.memory{background:#fff0dc;border:1px dashed #dfad8e;border-radius:14px;padding:12px;line-height:1.8}.memory small{display:block;color:#9b7770;margin-top:5px}
+#parkPanel{padding:10px;overflow:hidden;background:linear-gradient(135deg,#fff6e9,#ffe5e9)}#gameCanvas{display:block;width:100%;height:auto;aspect-ratio:3/2;border:3px solid #fff;border-radius:18px;background:#b9e6c5;touch-action:none;box-shadow:0 5px 18px #70433220}
+.gamebar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.gamebar span{background:#fff;border-radius:12px;padding:8px 10px;font-size:12px}
+.controls{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,48px);gap:6px;justify-content:center;direction:ltr;margin:12px auto 4px;touch-action:none}
+.controls button{padding:0;font-size:20px;background:#a84e68;touch-action:none;user-select:none}.controls .up{grid-column:2}.controls .left{grid-column:1;grid-row:2}.controls .down{grid-column:2;grid-row:2}.controls .right{grid-column:3;grid-row:2}
 footer{text-align:center;font-size:11px;color:#8b7470;padding:16px;line-height:1.8}
+@media(min-width:700px){.controls{display:none}}
+#drawPanel{background:linear-gradient(135deg,#fff8ef,#ffe8ed)}
+.draw-tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.draw-tools button{padding:9px 12px}
+.draw-tools button.active{outline:3px solid #f4b4c5}
+.color-dot{width:30px;height:30px;border:3px solid white;border-radius:50%;box-shadow:0 1px 5px #70433255;padding:0;flex:0 0 30px}
+#drawingCanvas{display:block;width:100%;height:390px;background:#fffdf9;border:3px solid #f5d9d4;border-radius:17px;touch-action:none;box-shadow:inset 0 0 0 1px #fff}
+.draw-note{font-size:12px;line-height:1.8;color:#866d6a}
+@media(max-width:600px){#drawingCanvas{height:330px}}
 </style></head>
 <body><main class="wrap">
-<header class="hero"><div style="font-size:42px">🍓 🍫 🍓</div><h1>دنیای توت‌فرنگی و شکلات</h1><p>یک دنیای کوچولو برای دو نفر؛ هرکدوم از گوشی خودشون وارد اتاق مشترک می‌شن و خاطره می‌سازن. 💗</p><div id="connection" class="status">برای شروع، تنظیمات اتصال را کامل کنید.</div></header>
+<header class="hero"><div style="font-size:42px">🍓 🍫 🍓</div><h1>شهربازی توت‌فرنگی و شکلات</h1><p>دو نفر، یک شهربازی، کلی بازی و خاطره! هرکدام با گوشی خودتان وارد اتاق مشترک شوید. 💗</p><div id="connection" class="status">در حال آماده‌سازی اتصال...</div></header>
 <section class="panel" id="setup">
-<h2>🎟️ ورود به شهربازی دونفره</h2>
-<p class="muted">هر نفر یک اسم نمایشی انتخاب کند. برای ساخت اتاق، یکی از شما اتاق را می‌سازد و کد را خصوصی برای نفر دوم می‌فرستد.</p>
+<h2>🎟️ ورود به شهربازی دونفره</h2><p class="muted">یکی از شما اتاق می‌سازد و کد ۸ حرفی را برای نفر دوم می‌فرستد.</p>
 <div class="row"><input id="nickname" maxlength="24" placeholder="اسم نمایشی شما"></div>
 <div class="row" style="margin-top:8px"><button id="create">ساخت اتاق جدید 🍓</button><button id="join" class="light">ورود با کد اتاق 🍫</button></div>
-<div id="joinBox" class="row hidden" style="margin-top:9px"><input id="roomCode" maxlength="8" placeholder="کد ۸ حرفی اتاق"><button id="joinConfirm">ورود</button></div>
-<div id="roomStatus" class="status">اتاقی ساخته نشده است.</div>
+<div id="joinBox" class="row hidden" style="margin-top:9px"><input id="roomCode" maxlength="8" placeholder="کد ۸ حرفی اتاق"><button id="joinConfirm">ورود</button></div><div id="roomStatus" class="status">برای شروع اسم نمایشی‌ات را وارد کن.</div>
 </section>
 <div id="app" class="hidden">
-<section class="panel">
-<div class="row"><div><h2>🏡 اتاق مشترک شما</h2><div class="muted">کد اتاق را فقط با نفر مورداعتماد خودتان به اشتراک بگذارید.</div></div><button id="copyCode" class="light">کپی کد</button></div>
-<div id="roomLabel" class="status"></div>
+<section class="panel"><div class="row"><div><h2>🏡 اتاق مشترک شما</h2><div class="muted">کد اتاق را فقط با نفر مورداعتماد خودتان به اشتراک بگذارید.</div></div><button id="copyCode" class="light">کپی کد</button></div><div id="roomLabel" class="status"></div></section>
+<section class="panel" id="parkPanel">
+<h2>🎡 نقشه شهربازی شما</h2><p class="muted">با دکمه‌های جهت‌دار یا لمس نقطه‌ای از نقشه حرکت کن. شخصیت نفر دوم هم آنلاین دیده می‌شود.</p>
+<div class="gamebar"><span id="playerBadge">🍓 بازیکن: —</span><span id="otherBadge">🍫 نفر دوم: در انتظار ورود...</span><span id="scoreBadge">⭐ امتیاز: ۰</span></div>
+<canvas id="gameCanvas" width="900" height="600" aria-label="نقشه شهربازی توت‌فرنگی و شکلات"></canvas>
+<div class="controls"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div>
+<div class="row" style="margin-top:10px"><button class="light" id="rideWheel">🎡 چرخ‌وفلک</button><button class="light" id="rideCars">🚗 ماشین کوبنده</button><button class="light" id="playTarget">🎯 بازی هدف‌گیری</button></div>
+<div id="gameStatus" class="status">به شهربازی خوش آمدید! نزدیک غرفه‌ها شوید و بازی کنید.</div>
 </section>
-<section class="panel">
-<h2>💬 نیمکت گپ و خنده</h2><div class="chat" id="chat"></div>
-<form id="chatForm" class="row" style="margin-top:9px"><input id="message" maxlength="500" placeholder="پیام شیرین یا خنده‌دار..."><button>ارسال</button></form>
-</section>
-<section class="panel">
-<h2>🎁 جعبه خاطرات یاسی</h2><p class="muted">هرکدوم می‌تونید یک خاطره یا پیام کوتاه به جعبه اضافه کنید؛ هر دو نفر می‌بینیدش.</p>
-<form id="memoryForm"><textarea id="memoryText" maxlength="700" rows="3" placeholder="مثلاً: یکی از خاطره‌های قشنگمون..."></textarea><button style="margin-top:8px">گذاشتن در جعبه 💌</button></form>
-<div id="memories" class="memories" style="margin-top:12px"></div>
-</section>
-<section class="panel">
-<h2>🎈 مأموریت مشترک</h2><p class="muted">یک مأموریت برای هر دو انتخاب می‌شود و در هر دو گوشی نمایش داده خواهد شد.</p>
-<div class="status" id="mission">هنوز مأموریتی انتخاب نشده.</div>
-<button id="newMission" class="mint" style="margin-top:9px">انتخاب مأموریت جدید 🎲</button>
-</section>
+<section class="panel" id="drawPanel">
+<h2>🎨 تخته نقاشی بزرگ دونفره</h2>
+<p class="muted">این تخته برای هر دوی شما مشترک است؛ تو و یاسمن می‌توانید هم‌زمان نقاشی بکشید و نقاشی یکدیگر را زنده ببینید. 🍓🍫</p>
+<div class="draw-tools" id="drawColors">
+<button class="color-dot active" data-color="#e94f79" style="background:#e94f79" aria-label="صورتی"></button>
+<button class="color-dot" data-color="#704332" style="background:#704332" aria-label="قهوه‌ای"></button>
+<button class="color-dot" data-color="#f2a900" style="background:#f2a900" aria-label="طلایی"></button>
+<button class="color-dot" data-color="#4d9b78" style="background:#4d9b78" aria-label="سبز"></button>
+<button class="color-dot" data-color="#4d83c5" style="background:#4d83c5" aria-label="آبی"></button>
+<button class="color-dot" data-color="#9b72c8" style="background:#9b72c8" aria-label="بنفش"></button>
+<button id="eraser" class="light">پاک‌کن</button>
+<label class="muted">ضخامت <input id="brushSize" type="range" min="2" max="18" value="5" style="width:100px;vertical-align:middle"></label>
+<button id="clearDrawing" class="light">پاک‌کردن تخته</button>
 </div>
-<footer>این نسخه برای ارتباط بین دو گوشی به اینترنت و تنظیم یک پروژه Supabase نیاز دارد. اطلاعات شخصی حساس یا عکس خصوصی در جعبه خاطرات قرار ندهید.</footer>
-</main>
+<canvas id="drawingCanvas" width="1200" height="650"></canvas>
+<div class="draw-note" id="drawStatus">هر دو نفر روی همین تخته نقاشی می‌کنید. نقاشی‌ها ذخیره می‌شوند و با ورود دوباره هم باقی می‌مانند.</div>
+</section>
+<section class="panel"><h2>💬 نیمکت گپ و خنده</h2><div class="chat" id="chat"></div><form id="chatForm" class="row" style="margin-top:9px"><input id="message" maxlength="500" placeholder="پیام شیرین یا خنده‌دار..."><button>ارسال</button></form></section>
+<section class="panel"><h2>🎁 جعبه خاطرات یاسی</h2><p class="muted">هرکدام می‌توانید یک خاطره یا پیام کوتاه اضافه کنید.</p><form id="memoryForm"><textarea id="memoryText" maxlength="700" rows="3" placeholder="یکی از خاطره‌های قشنگمان..."></textarea><button style="margin-top:8px">گذاشتن در جعبه 💌</button></form><div id="memories" class="memories" style="margin-top:12px"></div></section>
+<section class="panel"><h2>🎈 مأموریت مشترک</h2><div class="status" id="mission">هنوز مأموریتی انتخاب نشده.</div><button id="newMission" class="mint" style="margin-top:9px">انتخاب مأموریت جدید 🎲</button></section>
+</div><footer>برای بازی دونفره، هر دو نفر باید به اینترنت متصل باشند. موقعیت بازی فقط در اتاق مشترک ذخیره می‌شود.</footer></main>
 <script>
 const SUPABASE_URL = "https://ipjcrwozzpzavevglicq.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_RTxgGdWPzuRBJ_rAlw20Kg_qIVz9Lq9";
 const ready = !SUPABASE_URL.startsWith("PASTE_") && !SUPABASE_ANON_KEY.startsWith("PASTE_");
-let sb=null, user=null, room=null, nickname="", channel=null, seenMessages=new Set(), seenMemories=new Set();
+let sb=null,user=null,room=null,nickname="",channel=null,seenMessages=new Set(),seenMemories=new Set();
+let myPos={x:450,y:490},otherPos=null,score=0,lastSent=0,move={x:0,y:0},raf=null;
+let drawCtx=null, drawingNow=false, currentStroke=null, drawColor='#e94f79', brushSize=5, drawStrokes=[], drawSeen=new Set();
 const $=s=>document.querySelector(s);
-const missions=[
-"هرکدام حال امروزتان را فقط با سه ایموجی توصیف کنید. 🍓",
-"با هم برای یک بستنی خیالی اسم عجیب انتخاب کنید. 🍦",
-"یک خاطره بامزه از مدرسه تعریف کنید. 😄",
-"هرکدام یک آرزوی کوچک و کودکانه بگویید. ✨",
-"برای اردک مدیر شهربازی یک لقب سلطنتی بسازید. 🦆",
-"یک نقاشی خیلی ساده از خوراکی موردعلاقه‌تان بکشید. 🎨",
-"هرکدام یک تعریف واقعی و مشخص از دیگری بگویید. 💗"
-];
+const missions=["هرکدام حال امروزتان را فقط با سه ایموجی توصیف کنید. 🍓","با هم برای یک بستنی خیالی اسم عجیب انتخاب کنید. 🍦","یک خاطره بامزه از مدرسه تعریف کنید. 😄","هرکدام یک آرزوی کوچک و کودکانه بگویید. ✨","برای اردک مدیر شهربازی یک لقب سلطنتی بسازید. 🦆","هرکدام یک تعریف واقعی و مشخص از دیگری بگویید. 💗"];
 function status(el,msg){$(el).textContent=msg}
 function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function boot(){
- if(!ready){status('#connection','هنوز آدرس و کلید پروژه وارد نشده‌اند. فایل README را دنبال کنید.');return}
- try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);let {data,error}=await sb.auth.signInAnonymously();if(error)throw error;user=data.user;status('#connection','اتصال آماده است. حالا اتاق بسازید یا با کد وارد شوید. 🍓')}
- catch(e){status('#connection','اتصال ناموفق: '+e.message+' — تنظیمات Supabase را بررسی کنید.')}
+async function boot(){if(!ready){status('#connection','تنظیمات Supabase کامل نیست.');return}try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);let {data,error}=await sb.auth.signInAnonymously();if(error)throw error;user=data.user;status('#connection','اتصال آماده است؛ اتاق بسازید یا با کد وارد شوید. 🍓')}catch(e){status('#connection','اتصال ناموفق: '+e.message)}}
+async function createRoom(){nickname=$('#nickname').value.trim();if(!nickname)return status('#roomStatus','اول یک اسم نمایشی وارد کنید.');if(!sb)return status('#roomStatus','اتصال آنلاین آماده نیست.');let {data,error}=await sb.rpc('create_play_room',{p_nickname:nickname});if(error)return status('#roomStatus',error.message);const d=Array.isArray(data)?data[0]:data;await enterRoom(d.room_id,d.room_code,nickname)}
+async function joinRoom(){nickname=$('#nickname').value.trim();let code=$('#roomCode').value.trim().toUpperCase();if(!nickname||code.length!==8)return status('#roomStatus','اسم نمایشی و کد ۸ حرفی را وارد کنید.');if(!sb)return status('#roomStatus','اتصال آنلاین آماده نیست.');let {data,error}=await sb.rpc('join_play_room',{p_room_code:code,p_nickname:nickname});if(error)return status('#roomStatus',error.message);await enterRoom(data,code,nickname)}
+async function enterRoom(id,code,name){room=id;nickname=name;$('#setup').classList.add('hidden');$('#app').classList.remove('hidden');status('#roomLabel','کد اتاق: '+code+' | اسم شما: '+name);$('#playerBadge').textContent='🍓 بازیکن: '+name;await loadMessages();await loadMemories();await loadMission();await loadPositions();await loadDrawings();setupDrawingBoard();
+channel=sb.channel('room-'+room).on('postgres_changes',{event:'INSERT',schema:'public',table:'play_messages',filter:'room_id=eq.'+room},p=>addMessage(p.new)).on('postgres_changes',{event:'INSERT',schema:'public',table:'play_memories',filter:'room_id=eq.'+room},p=>addMemory(p.new)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'play_rooms',filter:'id=eq.'+room},p=>showMission(p.new.mission||'')).on('postgres_changes',{event:'*',schema:'public',table:'play_room_positions',filter:'room_id=eq.'+room},p=>{if(p.new&&p.new.user_id!==user.id){otherPos={x:p.new.x,y:p.new.y,nickname:p.new.nickname};$('#otherBadge').textContent='🍫 نفر دوم: '+p.new.nickname;drawGame()}}).on('postgres_changes',{event:'INSERT',schema:'public',table:'play_room_drawings',filter:'room_id=eq.'+room},p=>addDrawStroke(p.new)).on('postgres_changes',{event:'DELETE',schema:'public',table:'play_room_drawings',filter:'room_id=eq.'+room},p=>{drawStrokes=drawStrokes.filter(s=>s.id!==p.old.id);drawSeen.delete(p.old.id);redrawBoard()}).subscribe();
+startGame();await savePosition()}
+async function loadPositions(){let {data,error}=await sb.from('play_room_positions').select('*').eq('room_id',room);if(!error){let other=data.find(p=>p.user_id!==user.id);if(other){otherPos={x:other.x,y:other.y,nickname:other.nickname};$('#otherBadge').textContent='🍫 نفر دوم: '+other.nickname}}}
+async function savePosition(){if(!room||!user)return;let now=Date.now();if(now-lastSent<180)return;lastSent=now;let {error}=await sb.from('play_room_positions').upsert({room_id:room,user_id:user.id,nickname,x:Math.round(myPos.x),y:Math.round(myPos.y),updated_at:new Date().toISOString()},{onConflict:'room_id,user_id'});if(error)status('#gameStatus','ذخیره موقعیت ناموفق: '+error.message)}
+function startGame(){drawGame();if(raf)cancelAnimationFrame(raf);let last=0;const loop=t=>{let dt=Math.min((t-last)/16.67||1,2);last=t;if(move.x||move.y){myPos.x=Math.max(35,Math.min(865,myPos.x+move.x*3.2*dt));myPos.y=Math.max(45,Math.min(555,myPos.y+move.y*3.2*dt));drawGame();savePosition()}raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
+function roundedRect(ctx,x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function drawGame(){let c=$('#gameCanvas'),ctx=c.getContext('2d');ctx.clearRect(0,0,900,600);ctx.fillStyle='#bce8c9';ctx.fillRect(0,0,900,600);
+ctx.fillStyle='#f5e6c9';ctx.beginPath();ctx.ellipse(450,330,370,225,0,0,Math.PI*2);ctx.fill();
+ctx.strokeStyle='#fff8ed';ctx.lineWidth=34;ctx.beginPath();ctx.moveTo(450,560);ctx.bezierCurveTo(390,450,520,400,450,330);ctx.bezierCurveTo(380,250,510,210,450,115);ctx.stroke();
+ctx.fillStyle='#8fcb9e';for(let i=0;i<35;i++){let x=(i*137)%880+10,y=(i*83)%570+15;ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill()}
+function booth(x,y,emoji,label,color){roundedRect(ctx,x-62,y-42,124,84,17,'#fffaf2');roundedRect(ctx,x-56,y-36,112,48,12,color);ctx.font='34px Arial';ctx.textAlign='center';ctx.fillText(emoji,x,y-2);ctx.fillStyle='#68464a';ctx.font='bold 15px Tahoma';ctx.fillText(label,x,y+31)}
+booth(175,145,'🎡','چرخ‌وفلک','#ffd0df');booth(720,145,'🚗','ماشین کوبنده','#d5eee1');booth(175,430,'🎯','هدف‌گیری','#f8d9a8');booth(720,430,'🍦','بستنی‌فروشی','#e8d8f4');booth(450,90,'🎠','اسب‌های چرخان','#ffe2b4');
+ctx.font='bold 21px Tahoma';ctx.fillStyle='#8c4d5f';ctx.fillText('شهربازی توت‌فرنگی و شکلات',450,28);
+function avatar(p,emoji,color){ctx.fillStyle='#70433233';ctx.beginPath();ctx.ellipse(p.x,p.y+17,19,7,0,0,7);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y,17,0,7);ctx.fill();ctx.font='24px Arial';ctx.fillText(emoji,p.x,p.y+8);ctx.fillStyle='#57383b';ctx.font='12px Tahoma';ctx.fillText(p.nickname||'',p.x,p.y-25)}
+avatar(myPos,'🍓','#ffb2c5');if(otherPos)avatar(otherPos,'🍫','#d7aa8d');else{ctx.fillStyle='#704332';ctx.font='14px Tahoma';ctx.fillText('منتظر ورود نفر دوم...',450,520)}
 }
-async function createRoom(){
- nickname=$('#nickname').value.trim();if(!nickname)return status('#roomStatus','اول یک اسم نمایشی وارد کنید.');
- if(!sb)return status('#roomStatus','اتصال آنلاین هنوز تنظیم نشده است.');
- let {data,error}=await sb.rpc('create_play_room',{p_nickname:nickname});if(error)return status('#roomStatus',error.message);
- const roomData=Array.isArray(data)?data[0]:data; await enterRoom(roomData.room_id,roomData.room_code,nickname);
+function moveBy(x,y){move={x,y}}document.querySelectorAll('[data-dir]').forEach(b=>{let d=b.dataset.dir,x=d==='left'?-1:d==='right'?1:0,y=d==='up'?-1:d==='down'?1:0;b.addEventListener('pointerdown',e=>{e.preventDefault();moveBy(x,y)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>moveBy(0,0)))});
+$('#gameCanvas').addEventListener('pointerdown',e=>{let r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)*900/r.width,y=(e.clientY-r.top)*600/r.height;myPos.x=x;myPos.y=y;drawGame();savePosition()});
+function boothAction(name,points,msg){let near=Math.hypot(myPos.x-points[0],myPos.y-points[1])<130;if(!near){status('#gameStatus','حرکت کن و به غرفه '+name+' نزدیک شو!');return}score+=1;$('#scoreBadge').textContent='⭐ امتیاز: '+score.toLocaleString('fa-IR');status('#gameStatus',msg+' یک ستاره گرفتی! ⭐');}
+$('#rideWheel').onclick=()=>boothAction('چرخ‌وفلک',[175,145],'🎡 چرخ‌وفلک شروع به چرخیدن کرد!');$('#rideCars').onclick=()=>boothAction('ماشین کوبنده',[720,145],'🚗 بزن بریم ماشین‌سواری!');$('#playTarget').onclick=()=>boothAction('هدف‌گیری',[175,430],'🎯 آفرین! هدف را زدی!');
+async function loadDrawings(){
+ let {data,error}=await sb.from('play_room_drawings').select('*').eq('room_id',room).order('created_at',{ascending:true});
+ if(error){status('#drawStatus','بارگذاری تخته ناموفق بود: '+error.message);return}
+ drawStrokes=[];drawSeen.clear();(data||[]).forEach(addDrawStroke);redrawBoard();
 }
-async function joinRoom(){
- nickname=$('#nickname').value.trim();let code=$('#roomCode').value.trim().toUpperCase();
- if(!nickname||code.length!==8)return status('#roomStatus','اسم نمایشی و کد ۸ حرفی را وارد کنید.');
- if(!sb)return status('#roomStatus','اتصال آنلاین هنوز تنظیم نشده است.');
- let {data,error}=await sb.rpc('join_play_room',{p_room_code:code,p_nickname:nickname});if(error)return status('#roomStatus',error.message);
- await enterRoom(data,code,nickname);
+function setupDrawingBoard(){
+ const c=$('#drawingCanvas');drawCtx=c.getContext('2d');redrawBoard();
+ $('#drawColors').querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{drawColor=b.dataset.color;$('#drawColors').querySelectorAll('[data-color]').forEach(x=>x.classList.toggle('active',x===b));$('#eraser').classList.remove('active')});
+ $('#eraser').onclick=()=>{drawColor='#fffdf9';$('#drawColors').querySelectorAll('[data-color]').forEach(x=>x.classList.remove('active'));$('#eraser').classList.add('active')};
+ $('#brushSize').oninput=e=>brushSize=Number(e.target.value);
+ c.onpointerdown=e=>{e.preventDefault();drawingNow=true;c.setPointerCapture(e.pointerId);let p=boardPoint(e);currentStroke={room_id:room,user_id:user.id,nickname,points:[p],color:drawColor,width:brushSize};drawSegment(p,p,currentStroke.color,currentStroke.width)};
+ c.onpointermove=e=>{if(!drawingNow||!currentStroke)return;e.preventDefault();let p=boardPoint(e),pts=currentStroke.points,prev=pts[pts.length-1];pts.push(p);drawSegment(prev,p,currentStroke.color,currentStroke.width)};
+ const finish=async()=>{if(!drawingNow||!currentStroke)return;drawingNow=false;let s=currentStroke;currentStroke=null;if(s.points.length===1)s.points.push({...s.points[0]});let {error}=await sb.from('play_room_drawings').insert(s);if(error)status('#drawStatus','ذخیره نقاشی ناموفق بود: '+error.message);else status('#drawStatus','نقاشی ذخیره شد؛ یاسمن هم آن را می‌بیند. 💗')};
+ c.onpointerup=finish;c.onpointercancel=finish;
+ $('#clearDrawing').onclick=async()=>{if(!confirm('تخته مشترک برای هر دوی شما پاک شود؟'))return;let {error}=await sb.from('play_room_drawings').delete().eq('room_id',room);if(error)status('#drawStatus','پاک‌کردن تخته ناموفق بود: '+error.message);else{drawStrokes=[];drawSeen.clear();redrawBoard();status('#drawStatus','تخته برای هر دو نفر پاک شد.')}};
 }
-async function enterRoom(id,code,name){
- room=id;nickname=name;$('#setup').classList.add('hidden');$('#app').classList.remove('hidden');
- status('#roomLabel','کد اتاق: '+code+'  |  اسم شما: '+name);
- await loadMessages();await loadMemories();await loadMission();
- channel=sb.channel('room-'+room)
- .on('postgres_changes',{event:'INSERT',schema:'public',table:'play_messages',filter:'room_id=eq.'+room},p=>addMessage(p.new))
- .on('postgres_changes',{event:'INSERT',schema:'public',table:'play_memories',filter:'room_id=eq.'+room},p=>addMemory(p.new))
- .on('postgres_changes',{event:'UPDATE',schema:'public',table:'play_rooms',filter:'id=eq.'+room},p=>showMission(p.new.mission||''))
- .subscribe();
-}
+function boardPoint(e){let r=$('#drawingCanvas').getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}}
+function drawSegment(a,b,color,width){let c=$('#drawingCanvas'),ctx=c.getContext('2d');ctx.strokeStyle=color;ctx.lineWidth=width*(c.width/c.getBoundingClientRect().width);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a.x*c.width,a.y*c.height);ctx.lineTo(b.x*c.width,b.y*c.height);ctx.stroke()}
+function addDrawStroke(s){if(!s||drawSeen.has(s.id))return;drawSeen.add(s.id);drawStrokes.push(s);paintOneStroke(s)}
+function paintOneStroke(s){let pts=s.points||[];if(!pts.length)return;if(pts.length===1)pts=[pts[0],pts[0]];for(let i=1;i<pts.length;i++)drawSegment(pts[i-1],pts[i],s.color||'#e94f79',s.width||5)}
+function redrawBoard(){let c=$('#drawingCanvas');if(!c)return;let ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#fffdf9';ctx.fillRect(0,0,c.width,c.height);drawStrokes.forEach(paintOneStroke)}
 async function loadMessages(){let {data,error}=await sb.from('play_messages').select('*').eq('room_id',room).order('created_at');if(!error)data.forEach(addMessage)}
 function addMessage(m){if(seenMessages.has(m.id))return;seenMessages.add(m.id);let d=document.createElement('div');d.className='bubble '+(m.user_id===user.id?'mine':'other');d.innerHTML='<b>'+escapeHTML(m.nickname)+'</b><br>'+escapeHTML(m.body);$('#chat').append(d);$('#chat').scrollTop=$('#chat').scrollHeight}
 $('#chatForm').onsubmit=async e=>{e.preventDefault();let body=$('#message').value.trim();if(!body||!room)return;let {error}=await sb.from('play_messages').insert({room_id:room,user_id:user.id,nickname,body});if(error)alert(error.message);else $('#message').value=''}
-async function loadMemories(){let {data,error}=await sb.from('play_memories').select('*').eq('room_id',room).order('created_at',{ascending:false});if(!error)data.forEach(addMemory)}
-function addMemory(m){if(seenMemories.has(m.id))return;seenMemories.add(m.id);let d=document.createElement('div');d.className='memory';d.innerHTML='💌 '+escapeHTML(m.body)+'<small>از طرف '+escapeHTML(m.nickname)+'</small>';$('#memories').prepend(d)}
-$('#memoryForm').onsubmit=async e=>{e.preventDefault();let body=$('#memoryText').value.trim();if(!body||!room)return;let {error}=await sb.from('play_memories').insert({room_id:room,user_id:user.id,nickname,body});if(error)alert(error.message);else $('#memoryText').value=''}
-async function loadMission(){let {data}=await sb.from('play_rooms').select('mission').eq('id',room).single();if(data)showMission(data.mission||'')}
-function showMission(m){status('#mission',m||'هنوز مأموریتی انتخاب نشده.')}
-$('#newMission').onclick=async()=>{if(!room)return;let m=missions[Math.floor(Math.random()*missions.length)];let {error}=await sb.from('play_rooms').update({mission:m}).eq('id',room);if(error)alert(error.message);else showMission(m)}
-$('#create').onclick=createRoom;$('#join').onclick=()=>$('#joinBox').classList.toggle('hidden');$('#joinConfirm').onclick=joinRoom;
-$('#copyCode').onclick=async()=>{let code=$('#roomLabel').textContent.match(/[A-Z0-9]{8}/)?.[0];if(code){await navigator.clipboard.writeText(code);alert('کد اتاق کپی شد!')}}
-boot();
-</script></body></html>
+async function loadMemories(){let {data,error}=await sb.from('play_memo
