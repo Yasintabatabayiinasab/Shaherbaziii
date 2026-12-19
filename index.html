@@ -83,7 +83,7 @@ async function joinRoom(){
  if(!nickname||code.length!==8)return status('#roomStatus','اسم نمایشی و کد ۸ حرفی را وارد کنید.');
  if(!sb)return status('#roomStatus','اتصال آنلاین هنوز تنظیم نشده است.');
  let {data,error}=await sb.rpc('join_play_room',{p_room_code:code,p_nickname:nickname});if(error)return status('#roomStatus',error.message);
- await enterRoom(data.room_id,code,nickname);
+ await enterRoom(data,code,nickname);
 }
 async function enterRoom(id,code,name){
  room=id;nickname=name;$('#setup').classList.add('hidden');$('#app').classList.remove('hidden');
